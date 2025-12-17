@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>College Study Portal</title>
+<meta charset="UTF-8">
+<style>
+body{margin:0;font-family:Arial;background:#eef2f7}
+.page{display:none;padding:20px}
+.active{display:block}
+.box{max-width:520px;margin:40px auto;background:#fff;padding:20px;border-radius:10px;box-shadow:0 4px 10px rgba(0,0,0,.2)}
+h2{text-align:center;color:#1e88e5}
+input,button{width:100%;padding:10px;margin-top:10px}
+button{background:#1e88e5;color:#fff;border:none;border-radius:6px}
+button:hover{background:#0d47a1}
+.card,.unit{background:#1e88e5;color:#fff;padding:12px;margin:8px 0;border-radius:8px;text-align:center;cursor:pointer}
+.card:hover{background:#0d47a1}
+.unit{background:#43a047}
+.unit:hover{background:#2e7d32}
+.back{background:#757575}
+.back:hover{background:#424242}
+.link{text-align:center;margin-top:10px;color:#1e88e5;cursor:pointer}
+.small{font-size:13px;opacity:.85;text-align:center}
+</style>
+</head>
+<body>
+
+<!-- LOGIN -->
+<div id="login" class="page active">
+ <div class="box">
+  <h2>Student Login</h2>
+  <input id="lemail" placeholder="Email">
+  <input id="lpass" type="password" placeholder="Password">
+  <button onclick="login()">Login</button>
+  <div class="link" onclick="openPage('signup')">New user? Sign up</div>
+  </div>
+</div>
+
+<!-- SIGNUP -->
+<div id="signup" class="page">
+ <div class="box">
+  <h2>Student Sign Up</h2>
+  <input id="semail" type="email" placeholder="Email ID">
+  <input id="spass" type="password" placeholder="Password">
+  <input id="scpass" type="password" placeholder="Confirm Password">
+  <button onclick="signup()">Create Account</button>
+  <div class="link" onclick="openPage('login')">Already have account?</div>
+ </div>
+</div>
+
+<!-- SEMESTER -->
+<div id="semester" class="page">
+ <div class="box">
+  <h2>Dashboard</h2>
+  <div id="studentInfo"></div>
+  <div id="lastInfo" class="small"></div>
+  <div class="card" onclick="openSubjects('sem1')">SEM – 1</div>
+  <div class="card" onclick="openSubjects('sem2')">SEM – 2</div>
+  <button class="back" onclick="logout()">Logout</button>
+ </div>
+</div>
+
+<!-- SUBJECTS -->
+<div id="subjects" class="page">
+ <div class="box">
+  <h2 id="semTitle"></h2>
+  <div id="subjectList"></div>
+  <button class="back" onclick="openPage('semester')">⬅ Back</button>
+ </div>
+</div>
+
+<!-- UNITS -->
+<div id="units" class="page">
+ <div class="box">
+  <h2 id="subTitle"></h2>
+  <div id="unitList"></div>
+  <button class="back" onclick="openPage('subjects')">⬅ Back</button>
+ </div>
+</div>
+
+<script>
+/* DATA */
+let subjectNames={"CS":"Computer Systems","CMT":"Communication & Microprocessor Technology","FM":"Fundamentals of Management","PMP":"Principles of Management & Production","WD-1":"Web Development – 1","IP-1":"Internet Programming – 1","OAT":"Office Automation Tools","IP-2":"Internet Programming – 2","MA":"Mathematics","WD-2":"Web Development – 2","FA":"Financial Accounting","PE":"Professional Ethics","EWS":"Environmental & Workplace Safety","IT":"Information Technology"};
+let sem1=["CS","CMT","FM","PMP","WD-1","IP-1","OAT"];
+let sem2=["IP-2","MA","WD-2","FA","PE","EWS","IT"];
+let unitCount={"CS":5,"CMT":5,"FM":4,"PMP":1,"WD-1":5,"IP-1":5,"OAT":5,"IP-2":5,"MA":4,"WD-2":5,"FA":3,"PE":2,"EWS":4,"IT":5};
+let pdfLinks={
+
+ /* SEM–1 */
+ "CS":{
+  1:"https://drive.google.com/file/d/1GVDIFh22aYk5s-I8Ws_S6ZS05Pwvx9HP/view",
+  2:"https://drive.google.com/file/d/1wMW0BKtpsyWSyk5ptrMYTZ_pe86tbQI_/view",
+  3:"https://drive.google.com/file/d/13m9FyklDiOEDwv8zJJLIFEiysqVcSUZH/view",
+  4:"https://drive.google.com/file/d/1GpCJFAt9h-qzuzvcM680V5LViEPISkCR/view",
+  5:"https://drive.google.com/file/d/1icFF0HpzG5swuHjVXhZM6K5TLd6FjDdy/view"
+ },
+ "CMT":{
+  1:"https://docs.google.com/document/d/1-OCYy_3XWLKWZDAHM1pmiFTdRBgT2XRA/edit",
+  2:"https://docs.google.com/document/d/1WDCAOTBYRWnPzlhvZkLjCm7pgSTMni_c/edit",
+  3:"https://docs.google.com/document/d/1DVQUvj3_Ip-VQJGMlcHgUQ4xQQWaSumG/edit",
+  4:"https://docs.google.com/document/d/13XxyRsaOcGuknl0b5uy_IHTKBRmSkWuS/edit",
+  5:"https://docs.google.com/document/d/1VF1OcI58NS1wCYdWC3CLX93v7aTQv4hg/edit"
+ },
+ "FM":{
+  1:"https://drive.google.com/file/d/1dbr7n7FWb5dFV5B_0Zqu0U0YOGVCDKrb/view",
+  2:"https://drive.google.com/file/d/1GvEL3FzOCk5QgrduP754Eh1oeaDoZt8Y/view",
+  3:"https://drive.google.com/file/d/1lfrlytCXUhN1RMZBuG9M3KZGFGy1Tr38/view",
+  4:"https://docs.google.com/document/d/1yGOqjA9L4yc22Jg7JxrvVg9PRUml3z5a/edit"
+ },
+ "PMP":{
+  1:"https://drive.google.com/file/d/1eKsaGZhYsG5jQPUn0T21FzdxGD_Fs2sq/view"
+ },
+ "WD-1":{
+  1:"https://drive.google.com/file/d/1uCbDAZ7FPIzw457GWvEBRQP7tf4PaGOH/view",
+  2:"https://drive.google.com/file/d/1YwSkbS4jXcVFJpQ4TyO-fTERIDaox6kl/view",
+  3:"https://drive.google.com/file/d/1xcckfZaz9LiQGZcsjvUEr8tvYxX-45oS/view",
+  4:"https://drive.google.com/file/d/1H1zfmYgV6HXKMeCJwSf8e136ZBeEa0jI/view",
+  5:"https://drive.google.com/file/d/1jLdZZab9dzj5DF0q-lZM34RLSaeJDFuY/view"
+ },
+ "IP-1":{
+  1:"https://docs.google.com/document/d/18PZO3gIKBAojPwdiRmdSx-o4ACFnJfLN/edit",
+  2:"https://docs.google.com/document/d/1bZBXVgknaQXXPkr4dFUYS5LCHtFAEKe1/edit",
+  3:"https://docs.google.com/document/d/1_JfVJ2iFnBEC4nTUaA663vvTjft0RNhC/edit",
+  4:"https://docs.google.com/document/d/1jJjOXJkRd3aiUjZBAd_PCO7EyuLNNR3N/edit",
+  5:"https://docs.google.com/document/d/1U_V9LFHFpCJ_W2ZFD_djw_AeFuBYckVq/edit"
+ },
+ "OAT":{
+  1:"https://docs.google.com/document/d/1lQCB1ynjWaRUgx9EVRQ0YSW1jImV91w1/edit",
+  2:"https://docs.google.com/presentation/d/1O7Jn8g9UubxS5K0lTCYFUT27cCDElQ-X/edit",
+  3:"https://docs.google.com/document/d/1NQ7NQ5sS7CkNAegRQbVf72FMKNOcSwPm/edit",
+  4:"https://docs.google.com/document/d/1csM7z_xgQ_d0Yyt31IPtAoJv9TRVaKao/edit",
+  5:"https://docs.google.com/document/d/1JrgvxkLDYmJoD0OGR2dvJBdVTepQWH-M/edit"
+ },
+
+ /* SEM–2 (links update later if needed) */
+ "IP-2":{1:"#",2:"#",3:"#",4:"#",5:"#"},
+ "MA":{1:"#",2:"#",3:"#",4:"#"},
+ "WD-2":{1:"#",2:"#",3:"#",4:"#",5:"#"},
+ "FA":{1:"#",2:"#",3:"#"},
+ "PE":{1:"#",2:"#"},
+ "EWS":{1:"#",2:"#",3:"#",4:"#"},
+ "IT":{1:"#",2:"#",3:"#",4:"#",5:"#"}
+};
+
+/* PAGE */
+function openPage(id){document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));document.getElementById(id).classList.add('active');}
+
+/* AUTH */
+function signup(){
+ let email = semail.value.trim();
+ let pass  = spass.value.trim();
+ let cpass = scpass.value.trim();
+
+ if(email==="" || pass==="" || cpass===""){
+  alert("All fields required"); return;
+ }
+ if(pass !== cpass){
+  alert("Password and Confirm Password not match"); return;
+ }
+ let users = JSON.parse(localStorage.getItem('users') || '{}');
+ if(users[email]){
+  alert("User already exists, please login"); return;
+ }
+ users[email] = { pass: pass };
+ localStorage.setItem('users', JSON.stringify(users));
+ alert("Signup successful, now login");
+ openPage('login');
+}
+
+function login(){
+ let email = lemail.value.trim();
+ let pass  = lpass.value.trim();
+ let users = JSON.parse(localStorage.getItem('users') || '{}');
+ let user  = users[email];
+
+ if(!user){
+  alert("User not found, please signup"); return;
+ }
+ if(user.pass !== pass){
+  alert("Wrong password"); return;
+ }
+ localStorage.setItem('currentUser', email);
+ let logs = JSON.parse(localStorage.getItem('logins') || '[]');
+ logs.push({email: email, time: new Date().toLocaleString()});
+ localStorage.setItem('logins', JSON.stringify(logs));
+ openPage('semester');
+ showStudent();
+}
+
+function showStudent(){let e=localStorage.getItem('currentUser');let u=JSON.parse(localStorage.getItem('users'))[e];studentInfo.innerHTML=`Welcome <b>${u.name}</b><br>Roll No: ${u.roll}`;let ls=localStorage.getItem('lastSubject');let lu=localStorage.getItem('lastUnit');lastInfo.innerText=(ls?`Last: ${ls} Unit ${lu}`:'');}
+
+function logout(){localStorage.removeItem('currentUser');openPage('login');}
+
+/* SUBJECTS */
+function openSubjects(s){openPage('subjects');semTitle.innerText=s==='sem1'?'SEM – 1':'SEM – 2';subjectList.innerHTML='';(s==='sem1'?sem1:sem2).forEach(x=>{let d=document.createElement('div');d.className='card';d.innerHTML=subjectNames[x];d.onclick=()=>openUnits(x);subjectList.appendChild(d);});}
+
+function openUnits(sub){openPage('units');subTitle.innerText=subjectNames[sub];localStorage.setItem('lastSubject',sub);unitList.innerHTML='';for(let i=1;i<=unitCount[sub];i++){let u=document.createElement('div');u.className='unit';u.innerText='Unit '+i;u.onclick=()=>{localStorage.setItem('lastUnit',i);if(pdfLinks[sub]&&pdfLinks[sub][i])window.open(pdfLinks[sub][i]);};unitList.appendChild(u);}showStudent();}
+
+
+
+window.onload=()=>{if(localStorage.getItem('currentUser')){openPage('semester');showStudent();}};
+</script>
+</body>
+</html>
